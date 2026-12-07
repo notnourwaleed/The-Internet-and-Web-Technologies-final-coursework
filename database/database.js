@@ -1,0 +1,74 @@
+// SQL commands that create the tables (run by the server when it starts)
+const mysql = require('mysql2/promise');
+require('dotenv').config();
+
+const db = mysql.createPool({
+  host: process.env.DB_HOST,
+  port: process.env.DB_PORT,
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME
+});
+
+const createUsersTable = `
+CREATE TABLE IF NOT EXISTS users (
+  id            INT AUTO_INCREMENT PRIMARY KEY,
+  username      VARCHAR(50)  NOT NULL UNIQUE,
+  email         VARCHAR(255) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  role          ENUM('member', 'admin') NOT NULL DEFAULT 'member',
+  created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+)`;
+
+const createItemsTable = `
+CREATE TABLE IF NOT EXISTS items (
+  id                 INT AUTO_INCREMENT PRIMARY KEY,
+  name               VARCHAR(100) NOT NULL,
+  description        TEXT,
+  price              DECIMAL(10, 2) NOT NULL DEFAULT 0,
+  quantity_total     INT NOT NULL DEFAULT 0,
+  quantity_available INT NOT NULL DEFAULT 0,
+  created_at         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CHECK (quantity_available >= 0),
+  CHECK (quantity_available <= quantity_total)
+)`;
+
+const createLoansTable = `
+CREATE TABLE IF NOT EXISTS loans (
+  id                  INT AUTO_INCREMENT PRIMARY KEY,
+  user_id             INT NOT NULL,
+  item_id             INT NOT NULL,
+  quantity            INT NOT NULL DEFAULT 1,
+  status              ENUM('pending', 'rejected', 'active', 'return_requested', 'returned')
+                      NOT NULL DEFAULT 'pending',
+  borrowed_at         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  due_date            DATE NOT NULL,
+  returned_at         DATETIME NULL,
+  approved_by         INT NULL,
+  return_confirmed_by INT NULL,
+  CHECK (quantity > 0),
+  FOREIGN KEY (user_id)             REFERENCES users(id),
+  FOREIGN KEY (item_id)             REFERENCES items(id),
+  FOREIGN KEY (approved_by)         REFERENCES users(id),
+  FOREIGN KEY (return_confirmed_by) REFERENCES users(id)
+)`;
+
+const createAuthLogsTable = `
+CREATE TABLE IF NOT EXISTS auth_logs (
+  id                 INT AUTO_INCREMENT PRIMARY KEY,
+  user_id            INT NULL,
+  username_attempted VARCHAR(255) NOT NULL,
+  event              ENUM('signup', 'login', 'logout') NOT NULL,
+  success            BOOLEAN NOT NULL,
+  ip_address         VARCHAR(45) NOT NULL,
+  created_at         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id)
+)`;
+
+module.exports = {
+  db,
+  createUsersTable,
+  createItemsTable,
+  createLoansTable,
+  createAuthLogsTable
+};
