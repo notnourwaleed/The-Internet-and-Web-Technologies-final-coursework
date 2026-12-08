@@ -1,15 +1,21 @@
-// SQL commands that create the tables (run by the server when it starts)
-const mysql = require('mysql2/promise');
+//Loading .env
 require('dotenv').config();
 
+//loading the mysql library
+const mysql = require('mysql2/promise');
+
+// making data easier and faster access
 const db = mysql.createPool({
   host: process.env.DB_HOST,
-  port: process.env.DB_PORT,
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME
 });
 
+
+//SQL tables
+
+//members borrow, admins manage stock
 const createUsersTable = `
 CREATE TABLE IF NOT EXISTS users (
   id            INT AUTO_INCREMENT PRIMARY KEY,
@@ -20,6 +26,7 @@ CREATE TABLE IF NOT EXISTS users (
   created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 )`;
 
+//parts owned by the club
 const createItemsTable = `
 CREATE TABLE IF NOT EXISTS items (
   id                 INT AUTO_INCREMENT PRIMARY KEY,
@@ -33,6 +40,7 @@ CREATE TABLE IF NOT EXISTS items (
   CHECK (quantity_available <= quantity_total)
 )`;
 
+// one row per borrowing, who, what, how many, and where it is in the process
 const createLoansTable = `
 CREATE TABLE IF NOT EXISTS loans (
   id                  INT AUTO_INCREMENT PRIMARY KEY,
@@ -53,6 +61,7 @@ CREATE TABLE IF NOT EXISTS loans (
   FOREIGN KEY (return_confirmed_by) REFERENCES users(id)
 )`;
 
+// every signup / login / logout attempt
 const createAuthLogsTable = `
 CREATE TABLE IF NOT EXISTS auth_logs (
   id                 INT AUTO_INCREMENT PRIMARY KEY,
@@ -65,10 +74,5 @@ CREATE TABLE IF NOT EXISTS auth_logs (
   FOREIGN KEY (user_id) REFERENCES users(id)
 )`;
 
-module.exports = {
-  db,
-  createUsersTable,
-  createItemsTable,
-  createLoansTable,
-  createAuthLogsTable
-};
+//exporting
+module.exports = {db , createUsersTable, createItemsTable, createLoansTable, createAuthLogsTable};
