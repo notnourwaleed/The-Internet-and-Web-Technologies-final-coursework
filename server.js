@@ -10,7 +10,7 @@ const {db,
     createAuthLogsTable } = require('./database/database.js') 
 
 //tell sql to create the tables
- async function startserver() {
+ async function start_server() {
             
         try {
         //create tables
@@ -31,5 +31,5 @@ const {db,
     }
 
 //run the table creator function
-startserver(); 
+start_server(); 
 
