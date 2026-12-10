@@ -10,6 +10,9 @@ const bcrypt = require('bcryptjs');
 //import log_auth_event
 const { log_auth_event } = require('../utils/authLogger.js')
 
+//importing JWT library
+const jwt = require('jsonwebtoken')
+
 
 
 //sign up function
@@ -96,6 +99,12 @@ async function login(req, res) {
                 //log in the successful login
                 await log_auth_event( user.id , login_id, 'login', true, req.ip);
 
+                //creat the token for the user
+                const token = jwt.sign( { id: user.id, username: user.username, role: user.role }, process.env.JWT_SECRET, { expiresIn: '3d' } )
+
+                //give the user their cookie
+                res.cookie( 'token', token, { httpOnly: true, sameSite: 'lax', maxAge: 3 * 24 * 60 * 60 * 1000})
+
                 //then allow user access
                 return res.status(200).json({ message: "Welcome to Robostock" })
                 
@@ -146,8 +155,16 @@ async function login(req, res) {
     }
 }
 
+//send my info
+function me( req, res){
+    return res.status(200).json({ user: req.user }); 
+};
+
+
+
+
 //exporting
-module.exports = {signup, login}
+module.exports = {signup, login, me}
 
 
 
