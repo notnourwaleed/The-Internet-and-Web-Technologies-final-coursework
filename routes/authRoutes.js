@@ -3,7 +3,7 @@ const express = require('express')
 //importing router functions
 const router = express.Router()
 //importing signup from authController.js and me function
-const { signup , login, me} = require(`../controllers/authController.js`)
+const { signup , login, me, logout} = require(`../controllers/authController.js`)
 //importing signup_rules from authvalidators.js
 const { signup_rules , login_rules} = require(`../validators/authValidators.js`)
 //reguire l"require login"
@@ -19,6 +19,9 @@ router.post('/login', login_rules, login)
 
 //show "me"
 router.get('/me', require_login, me);
+
+//log out
+router.post('/logout', require_login, logout)
 
 //exporting
 module.exports = {router}

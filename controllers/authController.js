@@ -155,6 +155,19 @@ async function login(req, res) {
     }
 }
 
+//logout
+async function logout(req, res) {
+    //log the user logging out
+    await log_auth_event( req.user.id , req.user.username, 'logout', true, req.ip);
+
+    //clear the cookie
+    res.clearCookie('token', { httpOnly: true, sameSite: 'lax' }) 
+    
+    //confirm for userend
+    return res.status(200).json({ message: "logged out" })
+};
+
+
 //send my info
 function me( req, res){
     return res.status(200).json({ user: req.user }); 
@@ -164,7 +177,7 @@ function me( req, res){
 
 
 //exporting
-module.exports = {signup, login, me}
+module.exports = {signup, login, me, logout}
 
 
 
