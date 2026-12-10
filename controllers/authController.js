@@ -59,7 +59,7 @@ async function signup(req, res) {
 //log in Validation check
 async function login(req, res) {
     const validation_error_list = validationResult(req)
-    //check if validation list is not empty (nothing went wrong)
+    //check if validation list is not empty (something went wrong)
     if (!validation_error_list.isEmpty()) {
         //if something went wrong
         //log log in failer
@@ -84,8 +84,55 @@ async function login(req, res) {
                 return res.status(401).json({ message: "invalid login details" })
 
         } else { //if a match was found
+            //take the login info out of [rows]
+                const user = rows[0]
             
-                return res.status(200).json({ message: "user found" })
+        //compare the password inputed to the existing one
+        if (await bcrypt.compare(password, user.password_hash)){
+            //if true then 
+            //check the account is approved yet
+            if (user.account_status === 'approved') {
+
+                //log in the successful login
+                await log_auth_event( user.id , login_id, 'login', true, req.ip);
+
+                //then allow user access
+                return res.status(200).json({ message: "Welcome to Robostock" })
+                
+            }else {
+
+                //check if user is banned
+                if (user.account_status === 'banned') {
+                    //if banned then tell the user and log the attempt
+                    //log the failer
+                    await log_auth_event( user.id , login_id, 'login', false, req.ip);
+
+                    //tell the user
+                    return res.status(403).json({ message: "This account has been banned" })
+                        
+
+                } else { //if not banned then tell them they are still pending
+
+                //log the failer
+                await log_auth_event( user.id , login_id, 'login', false, req.ip);
+
+                //tell the user
+                return res.status(403).json({ message: "account hasn't been approved yet" })
+                }
+                
+            }
+            
+            
+
+        } else {
+            //if not true then
+            //log in the attempt (user_id, username_attempted, event, success,ip_address)
+            await log_auth_event( user.id , login_id, 'login', false, req.ip);
+
+            //tell the user something is wrong 
+                return res.status(401).json({ message: "invalid login details" })
+
+        }
         
         }
         
