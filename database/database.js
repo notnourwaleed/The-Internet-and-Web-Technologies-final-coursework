@@ -22,6 +22,8 @@ CREATE TABLE IF NOT EXISTS users (
   username      VARCHAR(50)  NOT NULL UNIQUE,
   email         VARCHAR(255) NOT NULL UNIQUE,
   password_hash VARCHAR(255) NOT NULL,
+  college_id VARCHAR(9) NOT NULL UNIQUE,
+  account_status ENUM('pending','approved','banned') NOT NULL DEFAULT 'pending',
   role          ENUM('member', 'admin') NOT NULL DEFAULT 'member',
   created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 )`;
@@ -47,18 +49,21 @@ CREATE TABLE IF NOT EXISTS loans (
   user_id             INT NOT NULL,
   item_id             INT NOT NULL,
   quantity            INT NOT NULL DEFAULT 1,
-  status              ENUM('pending', 'rejected', 'active', 'return_requested', 'returned')
-                      NOT NULL DEFAULT 'pending',
+  status ENUM('pending','rejected','approved','expired','active','return_requested','returned') NOT NULL DEFAULT 'pending',
+  due_date DATE NULL,
   borrowed_at         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  due_date            DATE NOT NULL,
   returned_at         DATETIME NULL,
   approved_by         INT NULL,
   return_confirmed_by INT NULL,
   CHECK (quantity > 0),
+  approved_at DATETIME NULL,
+  picked_up_at DATETIME NULL,
+  handed_over_by INT NULL,
   FOREIGN KEY (user_id)             REFERENCES users(id),
   FOREIGN KEY (item_id)             REFERENCES items(id),
   FOREIGN KEY (approved_by)         REFERENCES users(id),
-  FOREIGN KEY (return_confirmed_by) REFERENCES users(id)
+  FOREIGN KEY (return_confirmed_by) REFERENCES users(id),
+  FOREIGN KEY (handed_over_by)      REFERENCES users(id)
 )`;
 
 // every signup / login / logout attempt
