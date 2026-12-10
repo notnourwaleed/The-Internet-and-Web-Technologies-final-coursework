@@ -15,5 +15,13 @@ const signup_rules = [
 
 ];
 
+    //rules for email, collegeID, passowrd
+const login_rules = [
+    //no space at both ends //not empty //is between 3-255
+        body('login_id').trim().notEmpty().withMessage('enter valid email or collegeID').isLength({ max: 255 }).withMessage('enter valid email or collegeID'),
+    //not empty //between 3-255 //
+        body('password').notEmpty().withMessage('password cant be empty').isLength({ max: 50})
+];
 
-module.exports = {signup_rules};
+//exporting
+module.exports = {signup_rules, login_rules};
