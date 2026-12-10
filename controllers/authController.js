@@ -4,6 +4,9 @@ const { validationResult } = require('express-validator')
 //importing db , and sql string tables
 const {db} = require('../database/database.js') 
 
+//importing bcrypt library
+const bcrypt = require('bcryptjs');
+
 
 //sign up function
 async function signup(req, res) {
@@ -13,22 +16,31 @@ async function signup(req, res) {
 
         //if no input error
     } else {
-        //get the username, email and password from list
-        const { username , email , password } = req.body
+        //get the username, email ,password, and college ID from list
+        const { username , email , password , college_id} = req.body
     try {
-        //check if that email and usernames exist
-        const [rows] = await db.query(`SELECT id FROM users WHERE email = ? OR username = ?`, [email, username ]) 
+        //check if that email, usernames, college ID already exist
+        const [rows] = await db.query(`SELECT id FROM users WHERE email = ? OR username = ? OR college_id = ?`, [email, username, college_id]) 
         //check if rows is not empty
         if (rows.length){
             //if not empty then 
-             return res.status(409).json({ message: "email or username already taken" })
+             return res.status(409).json({ message: "email, college ID, or username already taken" })
         } else { //if empty then
-            res.status(201).json({ message : "signup passed validation"})
+            //password hashing 
+            const hashed_pass = await bcrypt.hash(password, 10);
+            
+            //insert info into the user table
+            await db.query(`INSERT INTO users (username, email, password_hash, college_id) VALUES (?, ?, ?, ? )`, [username, email, hashed_pass, college_id])
+
+            //send the all good
+            res.status(201).json({ message : "account created, waiting for admin approval"})
         }
         //if an error accures
-    } catch {return res.status(500).json({ message : 'error with checking username, and email'}) } 
-       
+    } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: "server error" });   
     }
+}
 
 };
 
