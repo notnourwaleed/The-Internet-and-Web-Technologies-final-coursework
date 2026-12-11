@@ -7,7 +7,7 @@ function require_login(req, res, next) {
     const token = req.cookies.token;
     //check if they are logged in
     if (token){//if logged 
-        
+         
         try{ //check the token authentication and expiration 
             
         req.user = jwt.verify( token, process.env.JWT_SECRET)
@@ -27,4 +27,18 @@ function require_login(req, res, next) {
     }
 }
 
-module.exports = {require_login}
+//only let admins through
+function require_admin(req, res, next){
+    const role = req.user.role 
+    //check if user is admin
+    if (role === 'admin') { 
+        //if user is admin then
+        next()
+    } else { //if user not admin
+        //tell the user they arent admin
+        return res.status(403).json({ message: "admins only" })
+    }
+
+}
+
+module.exports = { require_login, require_admin }

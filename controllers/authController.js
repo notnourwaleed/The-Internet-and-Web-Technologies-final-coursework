@@ -1,11 +1,11 @@
 //importing validationResult functions from express-validator
-const { validationResult } = require('express-validator')
+const { validationResult } = require('../validators/authValidators.js')
 
 //importing db , and sql string tables
 const {db} = require('../database/database.js') 
 
 //importing bcrypt library
-const bcrypt = require('bcryptjs');
+const bcrypt = require('bcrypt');
 
 //import log_auth_event
 const { log_auth_event } = require('../utils/authLogger.js')
