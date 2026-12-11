@@ -6,7 +6,10 @@ function my_validation(req, errors) {
         let value = req.body[field]
 
         //if the input is missing or isn't text, treat it as empty text
-        if (typeof value !== 'string') {
+        //numbers become text so they can be checked; anything else that isn't text becomes empty
+        if (typeof value === 'number') {
+            value = String(value)
+        } else if (typeof value !== 'string') {
             value = ''
         }
 
@@ -121,4 +124,4 @@ function validationResult(req) {
 }
 
 //exporting
-module.exports = { signup_rules, login_rules, validationResult };
+module.exports = { signup_rules, login_rules, validationResult, my_validation };
