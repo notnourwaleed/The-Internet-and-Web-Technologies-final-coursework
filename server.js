@@ -5,6 +5,7 @@ require("dotenv").config();
 const {app} = require('./index.js');
 const {db,
     createUsersTable,
+    createSessionsTable,
     createItemsTable, 
     createLoansTable, 
     createAuthLogsTable } = require('./database/database.js') 
@@ -15,6 +16,7 @@ const {db,
         try {
         //create tables
             await db.query(createUsersTable)
+            await db.query(createSessionsTable)
             await db.query(createItemsTable)
             await db.query(createLoansTable)
             await db.query(createAuthLogsTable)
@@ -26,7 +28,7 @@ const {db,
             });
 
         } catch (error) {
-            console.error('Could not star the server:', error.message);
+            console.error('Could not start the server:', error.message);
         }
     }
 
