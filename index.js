@@ -3,7 +3,9 @@ const express = require('express');
 const app = express();
 
 //importing the auth router (signup routes)
-const { router } = require('./routes/authRoutes.js')
+const { router: auth_router } = require('./routes/authRoutes.js')
+//admin router
+const { router: admin_router } = require('./routes/adminRoutes.js')
 
 //inserting express.json libraries
 app.use(express.json());
@@ -18,7 +20,10 @@ app.get('/', (req, res) => {
 });
 
 // send every request that starts with /auth to the auth router 
-app.use('/auth', router)
+app.use('/auth', auth_router)
+
+//send every request that is for admin to admin_router
+app.use('/admin', admin_router)
 
 
 //failures go to the error handler below
