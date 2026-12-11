@@ -6,6 +6,8 @@ const app = express();
 const { router: auth_router } = require('./routes/authRoutes.js')
 //admin router
 const { router: admin_router } = require('./routes/adminRoutes.js')
+//items router
+const { router: item_router } = require('./routes/itemRoutes.js')
 
 //inserting express.json libraries
 app.use(express.json());
@@ -24,6 +26,16 @@ app.use('/auth', auth_router)
 
 //send every request that is for admin to admin_router
 app.use('/admin', admin_router)
+
+//send every request that is for items to items_router
+app.use('/items', item_router)
+
+
+
+
+
+
+
 
 
 //failures go to the error handler below
