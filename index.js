@@ -20,5 +20,33 @@ app.get('/', (req, res) => {
 // send every request that starts with /auth to the auth router 
 app.use('/auth', router)
 
+
+//failures go to the error handler below
+app.use((req, res) => {
+    //tell the user
+    res.status(404).json({message: "route not found" })
+});
+
+//the error handler
+app.use((err, req, res, next) => {
+
+    //catch the error
+    console.error(err)
+
+    if (err.type === 'entity.parse.failed'){
+
+        
+
+        //tell the user
+        res.status(400).json({ message: "invalid input"})
+        
+    } else {//if not a json error then its a server error
+        res.status(500).json({ message: "server error"})
+
+    }
+
+    
+});
+
 //exporting 
 module.exports = {app};
