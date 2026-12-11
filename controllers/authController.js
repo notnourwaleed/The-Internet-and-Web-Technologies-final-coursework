@@ -103,7 +103,7 @@ async function login(req, res) {
                 const session_id = crypto.randomBytes(32).toString('hex')
 
                 //save the session in session table
-                await db.query(`INSERT INTO sessions (id, user_id, ip_address, expires_at) VALUES (?, ?, ?, DATE_ADD(NOW(), INTERVAL 3 DAY))`, [session_id, user.id, req.ip])
+                await db.query(`INSERT INTO sessions (id, user_id, ip_address, expires_at) VALUES (?, ?, ?, DATE_ADD(NOW(), INTERVAL 2 HOUR))`, [session_id, user.id, req.ip])
                 
                 //creat the token for the user
                 const token = jwt.sign( { id: user.id, username: user.username, role: user.role , sid: session_id}, process.env.JWT_SECRET, { expiresIn: '3d' } )
@@ -168,6 +168,9 @@ async function login(req, res) {
 async function logout(req, res) {
     //log the user logging out
     await log_auth_event( req.user.id , req.user.username, 'logout', true, req.ip);
+
+    //clear the session
+    await db.query(`DELETE FROM sessions WHERE id = ?`, [req.user.sid])
 
     //clear the cookie
     res.clearCookie('token', { httpOnly: true, sameSite: 'lax' }) 
