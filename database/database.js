@@ -28,6 +28,16 @@ CREATE TABLE IF NOT EXISTS users (
   created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 )`;
 
+const createSessionsTable = `
+CREATE TABLE IF NOT EXISTS sessions (
+  id          VARCHAR(64) PRIMARY KEY,
+  user_id     INT NOT NULL,
+  ip_address  VARCHAR(45) NOT NULL,
+  created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  expires_at  DATETIME NOT NULL,
+  FOREIGN KEY (user_id) REFERENCES users(id)
+)`;
+
 //parts owned by the club
 const createItemsTable = `
 CREATE TABLE IF NOT EXISTS items (
@@ -80,4 +90,4 @@ CREATE TABLE IF NOT EXISTS auth_logs (
 )`;
 
 //exporting
-module.exports = {db , createUsersTable, createItemsTable, createLoansTable, createAuthLogsTable};
+module.exports = {db , createUsersTable, createSessionsTable, createItemsTable, createLoansTable, createAuthLogsTable};

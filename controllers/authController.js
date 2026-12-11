@@ -1,4 +1,4 @@
-//importing validationResult functions from express-validator
+//importing validationResult functions from my own validator function
 const { validationResult } = require('../validators/authValidators.js')
 
 //importing db , and sql string tables
@@ -12,6 +12,9 @@ const { log_auth_event } = require('../utils/authLogger.js')
 
 //importing JWT library
 const jwt = require('jsonwebtoken')
+
+//requiring crypto
+const crypto = require('crypto')
 
 
 
@@ -96,14 +99,20 @@ async function login(req, res) {
             //check the account is approved yet
             if (user.account_status === 'approved') {
 
-                //log in the successful login
-                await log_auth_event( user.id , login_id, 'login', true, req.ip);
+                //creating a session ID
+                const session_id = crypto.randomBytes(32).toString('hex')
 
+                //save the session in session table
+                await db.query(`INSERT INTO sessions (id, user_id, ip_address, expires_at) VALUES (?, ?, ?, DATE_ADD(NOW(), INTERVAL 2 HOUR))`, [session_id, user.id, req.ip])
+                
                 //creat the token for the user
-                const token = jwt.sign( { id: user.id, username: user.username, role: user.role }, process.env.JWT_SECRET, { expiresIn: '3d' } )
+                const token = jwt.sign( { id: user.id, username: user.username, role: user.role , sid: session_id}, process.env.JWT_SECRET, { expiresIn: '3d' } )
 
                 //give the user their cookie
                 res.cookie( 'token', token, { httpOnly: true, sameSite: 'lax', maxAge: 3 * 24 * 60 * 60 * 1000})
+
+                //log in the successful login
+                await log_auth_event( user.id , login_id, 'login', true, req.ip);
 
                 //then allow user access
                 return res.status(200).json({ message: "Welcome to Robostock" })
@@ -159,6 +168,9 @@ async function login(req, res) {
 async function logout(req, res) {
     //log the user logging out
     await log_auth_event( req.user.id , req.user.username, 'logout', true, req.ip);
+
+    //clear the session
+    await db.query(`DELETE FROM sessions WHERE id = ?`, [req.user.sid])
 
     //clear the cookie
     res.clearCookie('token', { httpOnly: true, sameSite: 'lax' }) 
