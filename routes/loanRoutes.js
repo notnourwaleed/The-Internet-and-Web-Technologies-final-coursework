@@ -9,7 +9,7 @@ const router = express.Router()
 const { require_login , require_admin} = require('../middlewares/authMiddleware.js')
 
 //importing the loan controllers
-const { request_loan, my_loans, all_loans, reject_loan, approve_loan } = require('../controllers/loanController.js')
+const { request_loan, my_loans, all_loans, reject_loan, approve_loan, hand_over_loan, request_return, confirm_return } = require('../controllers/loanController.js')
 
 //importing the loan input rules
 const { loan_rules } = require('../validators/loanValidators.js')
@@ -29,7 +29,17 @@ router.get('/', require_admin, all_loans)
 //reject loans
 router.patch('/:id/reject', require_admin, reject_loan)
 
-//approve route
+//approve loan
 router.patch('/:id/approve', require_admin, approve_loan)
+
+//hand over loan
+router.patch('/:id/pickup', require_admin, hand_over_loan)
+
+//user request return
+router.patch('/:id/return', request_return)
+
+//confirm return
+router.patch('/:id/confirm-return', require_admin, confirm_return)
+
 
 module.exports = { router }

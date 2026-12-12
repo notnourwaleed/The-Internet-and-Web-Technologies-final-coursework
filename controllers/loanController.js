@@ -181,6 +181,114 @@ async function approve_loan(req, res){
         }
 }
 
+async function hand_over_loan(req, res){
+
+    //get loan id
+    const id = Number(req.params.id)
+
+    try{
+            //Change loan status to active 
+            const [result] = await db.query(`UPDATE loans SET status = 'active', picked_up_at = NOW(), handed_over_by = ?,
+             due_date = DATE_ADD(CURDATE(), INTERVAL 7 DAY) WHERE id = ? AND status = 'approved'`,
+             [req.user.id, id])
+
+        //check if loan was already approved (check any changes happened)
+        if (result.affectedRows === 0) {return res.status(409).json({ message : "only approved loans can be handed over"})} 
+
+        //if nothing is wrong then give the ok
+        else {return res.status(200).json({ message : "item handed over" })}
+        
+    }catch (error){
+        
+        //record error
+        console.error(error)
+        return res.status(500).json({ message : "server error" })
+
+    }
+
+}
+
+//user request return functiom
+async function request_return(req, res) {
+
+    //item id
+    const id = Number(req.params.id)
+
+    try{
+        //AND user_id = ? is a security part. A member can only mark their own loans as returned, even if they change the id in the URL.
+        const [results] = await db.query(`UPDATE loans SET status = 'return_requested' WHERE id = ? AND user_id = ? AND status = 'active'`, [id, req.user.id])
+
+        //check if loan is already active (check any changes happened)
+        if (results.affectedRows === 0) {return res.status(409).json({ message : "only your active loans can be returned"})} 
+
+        //if nothing is wrong then give the ok
+        else {return res.status(200).json({ message : "return requested" })}
+
+    }catch (error){
+        
+        //record error
+        console.error(error)
+        return res.status(500).json({ message : "server error" })
+
+    }
+
+}
+
+//return confirmed
+async function confirm_return(req, res){
+
+    //borrow the connection 
+    const conn = await db.getConnection()
+
+    //get id
+    const id = Number(req.params.id)
+    
+
+    try {
+
+        //start "all or nothing" line
+        await conn.beginTransaction() 
+        
+        //find the borrowed loan
+        const [loans] = await conn.query(`SELECT item_id, quantity FROM loans WHERE id = ? AND status IN ('active', 'return_requested')`, [id])
+
+        //get the loan
+        const loan = loans[0]
+
+        //if nothing pending then roll back 
+        if (!loans.length) { await conn.rollback(); return res.status(409).json({ message: "only borrowed items can be confirmed as returned" }) }
+
+        //mark the loan returned
+        await conn.query(`UPDATE loans SET status = 'returned', returned_at = NOW(), return_confirmed_by = ? WHERE id = ?`, [req.user.id, id])
+
+        //give the stock back
+        const [stock] = await conn.query(`UPDATE items SET quantity_available = quantity_available + ? WHERE id = ?`,[loan.quantity, loan.item_id])
+
+        
+        //save all three together
+            await conn.commit()                  
+            return res.status(200).json({ message: "confirm return" })
+
+            //if an issue accures
+        } catch (error) { //then reverse everything and give back connection 
+
+            //undo everything
+            await conn.rollback() 
+            
+            //collect error
+            console.error(error)
+            
+            //tell user 
+            return res.status(500).json({ message: "server error" })
 
 
-module.exports = { request_loan, my_loans, all_loans, reject_loan, approve_loan}
+        } finally { 
+            
+            //give back the connection
+            conn.release()                       
+
+        }
+}
+
+
+module.exports = { request_loan, my_loans, all_loans, reject_loan, approve_loan, hand_over_loan, request_return, confirm_return }
