@@ -4,6 +4,16 @@ RoboStock is an equipment lending system for a university robotics club. Members
 
 The project is a Node.js and Express REST API with a MySQL database, plus a plain HTML, CSS and JavaScript front end served from the same server. All data is exchanged as JSON.
 
+## Screenshots
+
+| Login and sign up | Items |
+|---|---|
+| ![Login page](docs/screenshots/login.png) | ![Items page](docs/screenshots/items.png) |
+| **My loans** | **Admin, loans desk** |
+| ![My loans page](docs/screenshots/my-loans.png) | ![Admin loans](docs/screenshots/admin-loans.png) |
+| **Admin, users** | **Admin, items** |
+| ![Admin users](docs/screenshots/admin-users.png) | ![Admin items](docs/screenshots/admin-items.png) |
+
 ## Features
 
 - User registration and sign-in using a username, email address, college ID and a password. The account will have to be verified by an admin in order to sign in.
