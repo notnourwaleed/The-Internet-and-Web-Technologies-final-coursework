@@ -18,6 +18,16 @@ app.use(express.json());
 const cookieParser = require('cookie-parser')
 app.use(cookieParser())
 
+
+//* front end code
+
+//serve the web pages in the public folder
+app.use(express.static('public'))
+
+
+//*end of front end code
+
+
 //check if API is running
 app.get('/', (req, res) => {
     res.status(200).json({ message: "RoboStock API is running"})
