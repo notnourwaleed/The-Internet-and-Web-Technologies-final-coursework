@@ -68,8 +68,119 @@ async function my_loans(req, res) {
     console.error(error);
     return res.status(500).json({ message: "server error" });   
     }
+};
+
+//show all loans
+async function all_loans(req, res){
+    try{
+        //get info from table
+        const [rows] = await db.query(`SELECT l.id, u.username, u.college_id, i.name AS item_name, l.quantity, l.status,
+        l.borrowed_at, l.approved_at, l.picked_up_at, l.due_date, l.returned_at
+        FROM loans l
+        JOIN users u ON u.id = l.user_id
+        JOIN items i ON i.id = l.item_id
+        ORDER BY l.borrowed_at DESC`)
+
+        //send to admin
+        return res.status(200).json({ loans: rows })
+    
+    } catch (error) {
+        
+        console.error(error)
+        return res.status(500).json({ message : "server error" })
+
+    }
+
+};
+
+//reject loans
+async function reject_loan(req, res){
+
+    const id = Number(req.params.id)
+    const admin_id = req.user.id
+
+    try{
+
+        //update status 
+        const [result] = await db.query(`UPDATE loans SET status = 'rejected', approved_by = ? WHERE id = ? AND status = 'pending'`, [admin_id, id])
+
+        //check if loan doesnt exist or is already approved/rejected or finished.
+        if (result.affectedRows === 0) {return res.status(409).json({message :`only pending loans can be rejected`})} 
+
+        //if no problems then reject it
+        else{return res.status(200).json({ message : "loan rejected" })}
+
+
+    } catch (error){
+        
+        //record error
+        console.error(error)
+        return res.status(500).json({ message : "server error" })
+
+    }
+
+
+};
+
+//approve loans
+async function approve_loan(req, res){
+
+    //borrow the connection 
+    const conn = await db.getConnection()
+
+    //get id
+    const id = Number(req.params.id)
+    
+
+    try {
+
+        //start "all or nothing" line
+        await conn.beginTransaction() 
+        
+        //find the pending loan
+        const [loans] = await conn.query(`SELECT item_id, quantity FROM loans WHERE id = ? AND status = 'pending'`, [id])
+
+        //get the loan
+        const loan = loans[0]
+
+        //if nothing pending then roll back 
+        if (!loans.length) { await conn.rollback(); return res.status(409).json({ message: "only pending loans can be approved" }) }
+
+        //take stock but only if there is enough
+        const [stock] = await conn.query(`UPDATE items SET quantity_available = quantity_available - ? WHERE id = ? AND quantity_available >= ?`,[loan.quantity, loan.item_id, loan.quantity])
+
+        //check if there was enoguh
+        if (stock.affectedRows === 0) { await conn.rollback(); return res.status(409).json({ message: "not enough in stock" }) }
+
+        //mark the loan approved
+        await conn.query(`UPDATE loans SET status = 'approved', approved_by = ?, approved_at = NOW() WHERE id = ?`, [req.user.id, id])
+
+
+        //save all three together
+            await conn.commit()                  
+            return res.status(200).json({ message: "loan approved" })
+
+            //if an issue accures
+        } catch (error) { //then reverse everything and give back connection 
+
+            //undo everything
+            await conn.rollback() 
+            
+            //collect error
+            console.error(error)
+            
+            //tell user 
+            return res.status(500).json({ message: "server error" })
+
+
+        } finally { 
+            
+            //give back the connection
+            conn.release()                       
+
+        }
 }
 
 
 
-module.exports = { request_loan, my_loans}
+module.exports = { request_loan, my_loans, all_loans, reject_loan, approve_loan}
