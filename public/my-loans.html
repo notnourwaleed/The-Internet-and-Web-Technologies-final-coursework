@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RoboStock · My loans</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header id="site_header" class="site_header"></header>
+
+  <main class="page">
+    <div class="page_head">
+      <div>
+        <h1>My loans</h1>
+        <p class="subtitle">Collect approved items at the club. To return one, press Return and put it in the return box.</p>
+      </div>
+    </div>
+
+    <!-- filter buttons -->
+    <div class="chips" id="filters">
+      <button class="chip active" data-filter="current">Current</button>
+      <button class="chip" data-filter="history">History</button>
+      <button class="chip" data-filter="all">All</button>
+    </div>
+
+    <p id="message" class="message" hidden></p>
+
+    <div class="card table_wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Item</th><th>Qty</th><th>Status</th><th>Requested</th>
+            <th>Picked up</th><th>Due</th><th>Returned</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="loan_rows"></tbody>
+      </table>
+      <p id="empty" class="empty" hidden>Nothing here yet. Borrow something from the Items page.</p>
+    </div>
+  </main>
+
+  <script src="js/common.js"></script>
+  <script src="js/my-loans.js"></script>
+</body>
+</html>

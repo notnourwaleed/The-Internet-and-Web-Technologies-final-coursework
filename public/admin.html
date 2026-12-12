@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RoboStock · Admin</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header id="site_header" class="site_header"></header>
+
+  <main class="page">
+    <div class="page_head">
+      <div>
+        <h1>Admin</h1>
+        <p class="subtitle">Approve accounts, manage stock and run the loan desk.</p>
+      </div>
+    </div>
+
+    <!-- the three admin sections -->
+    <div class="tabs wide" role="tablist">
+      <button class="tab" data-panel="loans">Loans</button>
+      <button class="tab" data-panel="users">Users</button>
+      <button class="tab" data-panel="items">Items</button>
+    </div>
+
+
+    <!-- LOANS -->
+    <section id="panel_loans" class="panel" hidden>
+      <div class="chips" id="loan_filters"></div>
+      <div class="card table_wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>Member</th><th>Item</th><th>Qty</th><th>Status</th>
+              <th>Requested</th><th>Due</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="loan_rows"></tbody>
+        </table>
+        <p id="loans_empty" class="empty" hidden>No loans in this list.</p>
+      </div>
+    </section>
+
+
+    <!-- USERS -->
+    <section id="panel_users" class="panel" hidden>
+      <div class="chips" id="user_filters"></div>
+      <div class="card table_wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Username</th><th>Email</th><th>College ID</th><th>Role</th>
+              <th>Status</th><th>Joined</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="user_rows"></tbody>
+        </table>
+        <p id="users_empty" class="empty" hidden>No users in this list.</p>
+      </div>
+    </section>
+
+
+    <!-- ITEMS -->
+    <section id="panel_items" class="panel" hidden>
+      <div class="split">
+
+        <!-- add or edit form -->
+        <form id="item_form" class="card form">
+          <h2 id="item_form_title">Add an item</h2>
+          <p id="item_message" class="message" hidden></p>
+          <label>Name
+            <input id="item_name" required maxlength="100">
+          </label>
+          <label>Description
+            <textarea id="item_description" rows="3" maxlength="1000"></textarea>
+          </label>
+          <div class="two_cols">
+            <label>Price
+              <input id="item_price" required inputmode="decimal" placeholder="25.50">
+            </label>
+            <label>Total quantity
+              <input id="item_quantity" type="number" min="0" required>
+            </label>
+          </div>
+          <div class="form_buttons">
+            <button class="btn primary" type="submit" id="item_submit">Add item</button>
+            <button class="btn ghost" type="button" id="item_cancel" hidden>Cancel</button>
+          </div>
+        </form>
+
+        <!-- item table -->
+        <div class="card table_wrap">
+          <table>
+            <thead>
+              <tr><th>Name</th><th>Price</th><th>Available</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="item_rows"></tbody>
+          </table>
+          <p id="items_empty" class="empty" hidden>No items yet. Add the first one.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/common.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
