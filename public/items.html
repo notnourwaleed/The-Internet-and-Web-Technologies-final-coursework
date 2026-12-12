@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RoboStock · Items</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- navigation bar, filled in by common.js -->
+  <header id="site_header" class="site_header"></header>
+
+  <main class="page">
+    <div class="page_head">
+      <div>
+        <h1>Items</h1>
+        <p class="subtitle">Everything the club owns. Choose how many you need and press Borrow.</p>
+      </div>
+      <input id="search" class="search" type="search" placeholder="Search parts, typos are fine">
+    </div>
+
+    <p id="message" class="message" hidden></p>
+
+    <!-- item cards are added here by items.js -->
+    <div id="item_grid" class="item_grid"></div>
+    <p id="empty" class="empty" hidden>No items match your search.</p>
+  </main>
+
+  <script src="js/common.js"></script>
+  <script src="js/items.js"></script>
+</body>
+</html>

@@ -1,5 +1,72 @@
 <!DOCTYPE html>
-<html>
-  <head><title>RoboStock</title></head>
-  <body><h1>RoboStock</h1></body>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RoboStock · Log in</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="auth_page">
+
+  <main class="auth_layout">
+
+    <!-- left side, the welcome text -->
+    <section class="auth_intro">
+      <a class="logo big"><span class="logo_mark">R</span>RoboStock</a>
+      <h1>Borrow the parts.<br>Build the robot.</h1>
+      <p>The robotics club's equipment lending system. Browse what is on the shelf, request it online, and collect it at the club.</p>
+      <ul class="feature_list">
+        <li>See what is available before you come in</li>
+        <li>Track your loans and due dates</li>
+        <li>Accounts are verified with your college ID</li>
+      </ul>
+    </section>
+
+    <!-- right side, the login and signup forms -->
+    <section class="card auth_card">
+
+      <!-- tabs to switch between the two forms -->
+      <div class="tabs" role="tablist">
+        <button class="tab active" id="login_tab" type="button">Log in</button>
+        <button class="tab" id="signup_tab" type="button">Sign up</button>
+      </div>
+
+      <!-- messages from the server appear here -->
+      <p id="message" class="message" hidden></p>
+
+      <!-- login form -->
+      <form id="login_form" class="form">
+        <label>Email or college ID
+          <input id="login_id" autocomplete="username" required maxlength="255" placeholder="you@college.edu or NN2400001">
+        </label>
+        <label>Password
+          <input id="login_password" type="password" autocomplete="current-password" required maxlength="50">
+        </label>
+        <button class="btn primary full" type="submit">Log in</button>
+      </form>
+
+      <!-- signup form, hidden until the Sign up tab is clicked -->
+      <form id="signup_form" class="form" hidden>
+        <label>Username
+          <input id="signup_username" required minlength="3" maxlength="20" pattern="[A-Za-z0-9]+" title="letters and numbers only" placeholder="3 to 20 letters or numbers">
+        </label>
+        <label>Email
+          <input id="signup_email" type="email" required maxlength="255">
+        </label>
+        <label>College ID
+          <input id="signup_college_id" required pattern="[A-Za-z]{2}[0-9]{7}" title="two letters then seven digits" placeholder="NN2400001">
+        </label>
+        <label>Password
+          <input id="signup_password" type="password" autocomplete="new-password" required minlength="8" maxlength="50" placeholder="8 to 50 characters">
+        </label>
+        <button class="btn primary full" type="submit">Create account</button>
+        <p class="hint">New accounts are checked by a club admin before you can log in.</p>
+      </form>
+
+    </section>
+  </main>
+
+  <script src="js/common.js"></script>
+  <script src="js/auth.js"></script>
+</body>
 </html>
