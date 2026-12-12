@@ -90,7 +90,7 @@ function signup_rules(req, res, next) {
     //not empty //between 8-50
         body('password').notEmpty('password cant be empty').isLength(8, 50, 'Password must be 8-50 characters');
     //no space at both ends //not empty //only made up of letters and numbers //between 3-20
-        body('username').trim().notEmpty('username cant be empty').isAlphanumeric('Username can only contain letters and numbers').isLength(3, 20, 'username cant be shorter than three or longer than 20 characters');
+        body('username').trim().notEmpty('username cant be empty').isAlphanumeric('Username can only contain letters and numbers, no space').isLength(3, 20, 'username cant be shorter than three or longer than 20 characters');
     //no space at both ends //not empty //uppercase all letters //must match the style of NN2400086
         body('college_id').trim().notEmpty('college ID cant be empty').toUpperCase().matches(/^[A-Z]{2}[0-9]{7}$/, 'college ID must look like NN2400086');
 
