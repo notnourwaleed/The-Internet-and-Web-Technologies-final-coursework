@@ -106,7 +106,8 @@ async function login(req, res) {
                 await db.query(`INSERT INTO sessions (id, user_id, ip_address, expires_at) VALUES (?, ?, ?, DATE_ADD(NOW(), INTERVAL 2 HOUR))`, [session_id, user.id, req.ip])
                 
                 //creat the token for the user
-                const token = jwt.sign( { id: user.id, username: user.username, role: user.role , sid: session_id}, process.env.JWT_SECRET, { expiresIn: '3d' } )
+                const browser_hash = crypto.createHash('sha256').update(req.get('user-agent') || '').digest('hex')
+                const token = jwt.sign( { id: user.id, username: user.username, role: user.role , sid: session_id, bh: browser_hash}, process.env.JWT_SECRET, { expiresIn: '3d' } )
 
                 //give the user their cookie
                 res.cookie( 'token', token, { httpOnly: true, sameSite: 'lax', maxAge: 3 * 24 * 60 * 60 * 1000})

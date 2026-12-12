@@ -1,6 +1,7 @@
 
 //importing JWT library
 const jwt = require('jsonwebtoken')
+const crypto = require('crypto')
 
 //importing db
 const {db} = require('../database/database.js')
@@ -36,6 +37,14 @@ async function require_login(req, res, next) {
 
                     //tell the user
                     return res.status(401).json({ message: "security: network changed, please log in again" })
+                    
+                }
+
+            //check the token is used from the same browser it was made in
+            else if (decoded.bh !== crypto.createHash('sha256').update(req.get('user-agent') || '').digest('hex'))
+                {
+                    await db.query(`DELETE FROM sessions WHERE id = ?`, [decoded.sid])
+                    return res.status(401).json({ message: "security: different browser, please log in again" })
                 }
 
             //check if user is banned
